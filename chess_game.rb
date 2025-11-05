@@ -1,23 +1,23 @@
+require_relative 'chess_CLI'
+
 class Chess
   attr_accessor :board
 
   def initialize
+    @cli = CLIInterface.new
     @board = Array.new(8){Array.new(["\u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"])}
     @files = ("A".."H").to_a
     @white_pieces = {" \u265C " => [[7,0],[7,7]], " \u265E " => [[7,1],[7,6]], " \u265D " => [[7,2],[7,5]], " \u265B " => [[7,3]], " \u265A " => [[7,4]]," \u265F " => [[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6],[6,7]]}
     @black_pieces = {" \u2656 " => [[0,0],[0,7]], " \u2658 " => [[0,1],[0,6]], " \u2657 " => [[0,2],[0,5]], " \u2655 " => [[0,3]], " \u2654 " => [[0,4]]," \u2659 " => [[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7]]}
     @current_move = Array.new(2)
+    @current_player = "W"
+    @move_from = @move_from
+    @move_to = @move_to
   end
 
-  def print_board
+  def board
     overlay_pieces
-    puts "   --------------------------------"
-    @board.each_with_index do |row, index|
-      print index += 1
-      puts row.join("|")
-      puts "   --------------------------------"
-    end
-    puts "   | " + @files.join(" | ")
+    @cli.print_board(@board,@files)
   end
 
   def overlay_pieces
@@ -32,5 +32,37 @@ class Chess
         @white_pieces[piece].each {|cord| @board[cord[0]][cord[1]+1] = piece}
       end
     end
+  end
+
+  def get_player_move
+    loop do 
+      @cli.origin_request
+      @move_from = gets.chomp
+
+      break if valid_coordinates?(@move_from)
+
+      @cli.coordinate_error
+    end
+
+    loop do
+      @cli.destination_request
+      @move_to = gets.chomp
+
+      break if valid_coordinates?(@move_to)
+
+      @cli.coordinate_error
+    end
+  end
+
+  def valid_coordinates?(cords)
+    if cords.length == 2
+      if @files.include?(cords[0].capitalize)
+        if cords[1].to_i >= 1 && cords[1].to_i <= 8
+          return true
+        end
+      end
+    end
+
+    false
   end
 end
