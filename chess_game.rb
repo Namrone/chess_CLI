@@ -1,0 +1,36 @@
+class Chess
+  attr_accessor :board
+
+  def initialize
+    @board = Array.new(8){Array.new(["\u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"])}
+    @files = ("A".."H").to_a
+    @white_pieces = {" \u265C " => [[7,0],[7,7]], " \u265E " => [[7,1],[7,6]], " \u265D " => [[7,2],[7,5]], " \u265B " => [[7,3]], " \u265A " => [[7,4]]," \u265F " => [[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6],[6,7]]}
+    @black_pieces = {" \u2656 " => [[0,0],[0,7]], " \u2658 " => [[0,1],[0,6]], " \u2657 " => [[0,2],[0,5]], " \u2655 " => [[0,3]], " \u2654 " => [[0,4]]," \u2659 " => [[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7]]}
+    @current_move = Array.new(2)
+  end
+
+  def print_board
+    overlay_pieces
+    puts "   --------------------------------"
+    @board.each_with_index do |row, index|
+      print index += 1
+      puts row.join("|")
+      puts "   --------------------------------"
+    end
+    puts "   | " + @files.join(" | ")
+  end
+
+  def overlay_pieces
+    @black_pieces.each_key do |piece|
+      unless @black_pieces[piece].empty?
+        @black_pieces[piece].each {|cord| @board[cord[0]][cord[1]+1] = piece}
+      end
+    end
+
+    @white_pieces.each_key do |piece|
+      unless @white_pieces[piece].empty?
+        @white_pieces[piece].each {|cord| @board[cord[0]][cord[1]+1] = piece}
+      end
+    end
+  end
+end
