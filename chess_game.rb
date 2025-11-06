@@ -33,13 +33,17 @@ class Chess
   end
 
   def move_sequence
-    @cli.origin_request
-    move_from = get_player_move
+    loop do
+      @cli.origin_request
+      move_from = get_player_move
 
-    
+      break if valid_piece?(move_from)
+    end
 
-    @cli.destination_request
-    move_to = get_player_move
+    loop do
+      @cli.destination_request
+      move_to = get_player_move
+    end
   end
 
   def get_player_move
@@ -57,6 +61,15 @@ class Chess
     false
   end
 
+  def convert_coordinates(cords)
+    pos = Array.new(2)
+
+    pos[1] = @files.index(cords[0].capitalize)
+    pos[0] = 8 - cords[1].to_i
+    
+    pos
+  end
+
   def valid_piece?(cords)
     case @current_player
     when 'Wht'
@@ -65,7 +78,9 @@ class Chess
       @black_pieces.each_value{|pos_list| return true if pos_list.include?(cords)}
     end
     
-    puts "The given position doesn't have a #{@current_player} piece at that location"
+    cli.nopiece_error(@current_player)
     false
   end
+
+
 end
