@@ -10,7 +10,7 @@ class Chess
     @white_pieces = {" \u265C " => [[7,0],[7,7]], " \u265E " => [[7,1],[7,6]], " \u265D " => [[7,2],[7,5]], " \u265B " => [[7,3]], " \u265A " => [[7,4]]," \u265F " => [[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6],[6,7]]}
     @black_pieces = {" \u2656 " => [[0,0],[0,7]], " \u2658 " => [[0,1],[0,6]], " \u2657 " => [[0,2],[0,5]], " \u2655 " => [[0,3]], " \u2654 " => [[0,4]]," \u2659 " => [[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7]]}
     @current_move = Array.new(2)
-    @current_player = "W"
+    @current_player = "Wht"
   end
 
   def board
@@ -36,6 +36,8 @@ class Chess
     @cli.origin_request
     move_from = get_player_move
 
+    
+
     @cli.destination_request
     move_to = get_player_move
   end
@@ -50,14 +52,20 @@ class Chess
   end
 
   def valid_coordinates?(cords)
-    if cords.length == 2
-      if @files.include?(cords[0].capitalize)
-        if cords[1].to_i >= 1 && cords[1].to_i <= 8
-          return true
-        end
-      end
-    end
+    return true if cords.length == 2 && @files.include?(cords[0].capitalize) && (cords[1].to_i >= 1 && cords[1].to_i <= 8)
 
+    false
+  end
+
+  def valid_piece?(cords)
+    case @current_player
+    when 'Wht'
+      @white_pieces.each_value{|pos_list| return true if pos_list.include?(cords)}
+    when 'Blk'
+      @black_pieces.each_value{|pos_list| return true if pos_list.include?(cords)}
+    end
+    
+    puts "The given position doesn't have a #{@current_player} piece at that location"
     false
   end
 end
