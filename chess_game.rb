@@ -11,8 +11,6 @@ class Chess
     @black_pieces = {" \u2656 " => [[0,0],[0,7]], " \u2658 " => [[0,1],[0,6]], " \u2657 " => [[0,2],[0,5]], " \u2655 " => [[0,3]], " \u2654 " => [[0,4]]," \u2659 " => [[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7]]}
     @current_move = Array.new(2)
     @current_player = "W"
-    @move_from = @move_from
-    @move_to = @move_to
   end
 
   def board
@@ -34,21 +32,18 @@ class Chess
     end
   end
 
+  def move_sequence
+    @cli.origin_request
+    move_from = get_player_move
+
+    @cli.destination_request
+    move_to = get_player_move
+  end
+
   def get_player_move
     loop do 
-      @cli.origin_request
-      @move_from = gets.chomp
-
-      break if valid_coordinates?(@move_from)
-
-      @cli.coordinate_error
-    end
-
-    loop do
-      @cli.destination_request
-      @move_to = gets.chomp
-
-      break if valid_coordinates?(@move_to)
+      move = gets.chomp
+      return move if valid_coordinates?(move)
 
       @cli.coordinate_error
     end

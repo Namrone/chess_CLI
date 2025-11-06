@@ -19,6 +19,6 @@ class CLIInterface
   end
 
   def coordinate_error
-    puts "Please enter a valid coordinate. Starting with Files(A-H) then Ranks(1-8) (ie. C4)\n"
+    print "\nPlease enter a valid coordinate. Starting with Files(A-H) then Ranks(1-8) (ie. C4):"
   end
 end
