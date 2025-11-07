@@ -36,13 +36,15 @@ class Chess
     loop do
       @cli.origin_request
       move_from = get_player_move
-
+      move_from = convert_coordinates(move_from)
       break if valid_piece?(move_from)
     end
 
     loop do
       @cli.destination_request
       move_to = get_player_move
+      move_to = convert_coordinates(move_to)
+      break if valid_move?(move_to)
     end
   end
 
@@ -73,12 +75,16 @@ class Chess
   def valid_piece?(cords)
     case @current_player
     when 'Wht'
-      @white_pieces.each_value{|pos_list| return true if pos_list.include?(cords)}
+      @white_pieces.each_pair do |key,value|
+        return key if value.include?(cords)
+      end
     when 'Blk'
-      @black_pieces.each_value{|pos_list| return true if pos_list.include?(cords)}
+      @black_pieces.each_pair do |key, value|
+        return key if value.include?(cords) 
+      end
     end
     
-    cli.nopiece_error(@current_player)
+    @cli.nopiece_error(@current_player)
     false
   end
 

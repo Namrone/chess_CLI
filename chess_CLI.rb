@@ -11,7 +11,7 @@ class CLIInterface
   end
 
   def origin_request
-    print "Please enter the coordinates of the piece you'd like to move: "
+    print "Please enter the coordinates of the piece you'd like to move. Once you choose a piece there's no changing (touch-move): "
   end
 
   def destination_request
@@ -20,5 +20,9 @@ class CLIInterface
 
   def coordinate_error
     print "\nPlease enter a valid coordinate. Starting with Files(A-H) then Ranks(1-8) (ie. C4):"
+  end
+
+  def nopiece_error(player)
+    puts "The given position doesn't have a #{player} piece at that location"
   end
 end
