@@ -1,0 +1,19 @@
+class Piece
+  attr_accessor :unicode
+
+  PIECE_UNICODES = {
+    pawn: {wht: "\u265F ", blk: "\u2659"},
+    rook: {wht: "\u265C", blk: "\u2656"},
+    knight: {wht: "\u265E", blk: "\u2658"},
+    bishop: {wht: "\u265D", blk: "\u2657"},
+    queen: {wht: "\u265B", blk: "\u2655"},
+    king: {wht: "\u265A", blk: "\u2654"}
+  }
+
+  def initialize(color, location)
+    @color = color
+    @location = location
+    @unicode = PIECE_UNICODES[self.class::TYPE][color]
+  end
+
+end

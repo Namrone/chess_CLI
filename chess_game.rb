@@ -1,4 +1,10 @@
 require_relative 'chess_CLI'
+require_relative "rules/pawn"
+require_relative "rules/rook"
+require_relative "rules/knight"
+require_relative "rules/bishop"
+require_relative "rules/queen"
+require_relative "rules/king"
 
 class Chess
   attr_accessor :board
@@ -7,10 +13,23 @@ class Chess
     @cli = CLIInterface.new
     @board = Array.new(8){Array.new(["\u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"])}
     @files = ("A".."H").to_a
-    @white_pieces = {" \u265C " => [[7,0],[7,7]], " \u265E " => [[7,1],[7,6]], " \u265D " => [[7,2],[7,5]], " \u265B " => [[7,3]], " \u265A " => [[7,4]]," \u265F " => [[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6],[6,7]]}
-    @black_pieces = {" \u2656 " => [[0,0],[0,7]], " \u2658 " => [[0,1],[0,6]], " \u2657 " => [[0,2],[0,5]], " \u2655 " => [[0,3]], " \u2654 " => [[0,4]]," \u2659 " => [[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7]]}
     @current_move = Array.new(2)
     @current_player = "Wht"
+    
+    @pieces = []
+    @pieces += [[7,7],[7,0]].map {|pos| Rook.new(:wht, pos)}
+    @pieces += [[7,1],[7,6]].map {|pos| Knight.new(:wht,pos)}
+    @pieces += [[7,2],[7,5]].map {|pos| Bishop.new(:wht,pos)}
+    @pieces << Queen.new(:wht,[[7,3]])
+    @pieces << King.new(:wht,[[7,4]])
+    @pieces += (0..7).map {|pos| Pawn.new(:wht,[6,pos])}
+
+    @pieces += [[0,0],[0,7]].map {|pos| Rook.new(:blk, pos)}
+    @pieces += [[0,1],[0,6]].map {|pos| Knight.new(:blk,pos)}
+    @pieces += [[0,2],[0,5]].map {|pos| Bishop.new(:blk,pos)}
+    @pieces << Queen.new(:blk,[0,3])
+    @pieces << King.new(:blk,[0,4])
+    @pieces += (0..7).map {|pos| Pawn.new(:blk,[1,pos])}
   end
 
   def board
@@ -37,7 +56,10 @@ class Chess
       @cli.origin_request
       move_from = get_player_move
       move_from = convert_coordinates(move_from)
-      break if valid_piece?(move_from)
+      piece = chosen_piece?(move_from)
+
+      #breaks loop if player chose one of their pieces
+      break if piece
     end
 
     loop do
@@ -57,6 +79,7 @@ class Chess
     end
   end
 
+  #tests if player entry is within the range of the board
   def valid_coordinates?(cords)
     return true if cords.length == 2 && @files.include?(cords[0].capitalize) && (cords[1].to_i >= 1 && cords[1].to_i <= 8)
 
@@ -72,15 +95,16 @@ class Chess
     pos
   end
 
-  def valid_piece?(cords)
+  #Returns the piece the player chose to move otherwise returns false
+  def chosen_piece?(cords)
     case @current_player
     when 'Wht'
-      @white_pieces.each_pair do |key,value|
-        return key if value.include?(cords)
+      @white_pieces.each_pair do |piece,piece_positions|
+        return piece if piece_positions.include?(cords)
       end
     when 'Blk'
-      @black_pieces.each_pair do |key, value|
-        return key if value.include?(cords) 
+      @black_pieces.each_pair do |piece,piece_positions|
+        return piece if piece_positions.include?(cords) 
       end
     end
     
