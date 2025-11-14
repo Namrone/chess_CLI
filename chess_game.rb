@@ -11,10 +11,10 @@ class Chess
 
   def initialize
     @cli = CLIInterface.new
-    @board = Array.new(8){Array.new(["\u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"," \u3000"])}
+    @board = Array.new(8) {Array.new(10, " \u3000")}
     @files = ("A".."H").to_a
     @current_move = Array.new(2)
-    @current_player = "Wht"
+    @current_player = :wht
 
     @pieces = []
     @pieces += [[7,7],[7,0]].map {|pos| Rook.new(:wht, pos)}
@@ -44,6 +44,8 @@ class Chess
   end
 
   def move_sequence
+    piece = nil
+
     loop do
       @cli.origin_request
       move_from = get_player_move
@@ -58,7 +60,7 @@ class Chess
       @cli.destination_request
       move_to = get_player_move
       move_to = convert_coordinates(move_to)
-      break if valid_move?(move_to)
+      break if piece.valid_move?(move_to)
     end
   end
 
@@ -89,20 +91,11 @@ class Chess
 
   #Returns the piece the player chose to move otherwise returns false
   def chosen_piece?(cords)
-    case @current_player
-    when 'Wht'
-      @white_pieces.each_pair do |piece,piece_positions|
-        return piece if piece_positions.include?(cords)
-      end
-    when 'Blk'
-      @black_pieces.each_pair do |piece,piece_positions|
-        return piece if piece_positions.include?(cords) 
-      end
+    @pieces.each do |piece|
+      return piece if piece.color == @current_player && piece.location == cords
     end
     
     @cli.nopiece_error(@current_player)
     false
   end
-
-
 end

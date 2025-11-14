@@ -1,13 +1,13 @@
 class CLIInterface
   def print_board(board,files)
-    rank = 9
-    puts "   --------------------------------"
+    rank = 9 
+    puts "      ---------------------------------"
     board.each do |row|
-      print rank -= 1
+      print "  #{rank -= 1}"
       puts row.join("|")
-      puts "   --------------------------------"
+      puts "      ---------------------------------"
     end
-    puts "   | " + files.join(" | ")
+    puts "      | " + files.join(" | ")
   end
 
   def origin_request
