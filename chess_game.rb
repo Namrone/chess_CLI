@@ -7,7 +7,7 @@ require_relative "rules/queen"
 require_relative "rules/king"
 
 class Chess
-  attr_accessor :board
+  attr_accessor :board, :pieces
 
   def initialize
     @cli = CLIInterface.new
@@ -15,13 +15,13 @@ class Chess
     @files = ("A".."H").to_a
     @current_move = Array.new(2)
     @current_player = "Wht"
-    
+
     @pieces = []
     @pieces += [[7,7],[7,0]].map {|pos| Rook.new(:wht, pos)}
     @pieces += [[7,1],[7,6]].map {|pos| Knight.new(:wht,pos)}
     @pieces += [[7,2],[7,5]].map {|pos| Bishop.new(:wht,pos)}
-    @pieces << Queen.new(:wht,[[7,3]])
-    @pieces << King.new(:wht,[[7,4]])
+    @pieces << Queen.new(:wht,[7,3])
+    @pieces << King.new(:wht,[7,4])
     @pieces += (0..7).map {|pos| Pawn.new(:wht,[6,pos])}
 
     @pieces += [[0,0],[0,7]].map {|pos| Rook.new(:blk, pos)}
@@ -38,16 +38,8 @@ class Chess
   end
 
   def overlay_pieces
-    @black_pieces.each_key do |piece|
-      unless @black_pieces[piece].empty?
-        @black_pieces[piece].each {|cord| @board[cord[0]][cord[1]+1] = piece}
-      end
-    end
-
-    @white_pieces.each_key do |piece|
-      unless @white_pieces[piece].empty?
-        @white_pieces[piece].each {|cord| @board[cord[0]][cord[1]+1] = piece}
-      end
+    @pieces.each do |piece|
+      @board[piece.location[0]][piece.location[1]+1] = piece.unicode
     end
   end
 
