@@ -11,7 +11,7 @@ class Chess
 
   def initialize
     @cli = CLIInterface.new
-    @board = Array.new(8) {Array.new(10, " \u3000")}
+    @board = Array.new(8) {Array.new(8, " \u3000")}
     @files = ("A".."H").to_a
     @current_move = Array.new(2)
     @current_player = :wht
@@ -39,7 +39,7 @@ class Chess
 
   def overlay_pieces
     @pieces.each do |piece|
-      @board[piece.location[0]][piece.location[1]+1] = piece.unicode
+      @board[piece.location[0]][piece.location[1]] = piece
     end
   end
 
@@ -52,15 +52,17 @@ class Chess
       move_from = convert_coordinates(move_from)
       piece = chosen_piece?(move_from)
 
-      #breaks loop if player chose one of their pieces
-      break if piece
+      next if piece == false
+      #Continues if player chose one of their movable pieces
+      break if piece.movable?(@board)
     end
 
     loop do
       @cli.destination_request
       move_to = get_player_move
       move_to = convert_coordinates(move_to)
-      break if piece.valid_move?(move_to)
+
+      #break if piece.within_movelist?(@board, move_to) <- method to code in each piece class
     end
   end
 

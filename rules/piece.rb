@@ -14,6 +14,8 @@ class Piece
     @color = color
     @location = location
     @unicode = PIECE_UNICODES[self.class::TYPE][color]
+    @move_count = 0
+    @move_list = Array.new
   end
 
 end

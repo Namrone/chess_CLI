@@ -1,13 +1,26 @@
 class CLIInterface
   def print_board(board,files)
     rank = 9 
-    puts "      ---------------------------------"
+
+    puts "   ---------------------------------"
     board.each do |row|
-      print "  #{rank -= 1}"
-      puts row.join("|")
-      puts "      ---------------------------------"
+      print " #{rank -= 1}"
+      print " |"
+
+      printable_row = row.map do |square|
+        if square == " \u3000"
+          square
+        else
+          square.unicode
+        end
+      end
+
+      print printable_row.join("|")
+      puts "|\n   ---------------------------------"
     end
-    puts "      | " + files.join(" | ")
+
+    #prints A-H below the board
+    puts "   | " + files.join(" | ")
   end
 
   def origin_request
