@@ -17,19 +17,19 @@ class Chess
     @current_player = :wht
 
     @pieces = []
-    @pieces += [[7,7],[7,0]].map {|pos| Rook.new(:wht, pos)}
-    @pieces += [[7,1],[7,6]].map {|pos| Knight.new(:wht,pos)}
-    @pieces += [[7,2],[7,5]].map {|pos| Bishop.new(:wht,pos)}
-    @pieces << Queen.new(:wht,[7,3])
-    @pieces << King.new(:wht,[7,4])
-    @pieces += (0..7).map {|pos| Pawn.new(:wht,[6,pos])}
+    @pieces += [[0,0],[7,0]].map {|pos| Rook.new(:wht, pos)}
+    @pieces += [[1,0],[6,0]].map {|pos| Knight.new(:wht,pos)}
+    @pieces += [[2,0],[5,0]].map {|pos| Bishop.new(:wht,pos)}
+    @pieces << Queen.new(:wht,[3,0])
+    @pieces << King.new(:wht,[4,0])
+    @pieces += (0..7).map {|pos| Pawn.new(:wht,[pos,1])}
 
-    @pieces += [[0,0],[0,7]].map {|pos| Rook.new(:blk, pos)}
-    @pieces += [[0,1],[0,6]].map {|pos| Knight.new(:blk,pos)}
-    @pieces += [[0,2],[0,5]].map {|pos| Bishop.new(:blk,pos)}
-    @pieces << Queen.new(:blk,[0,3])
-    @pieces << King.new(:blk,[0,4])
-    @pieces += (0..7).map {|pos| Pawn.new(:blk,[1,pos])}
+    @pieces += [[0,7],[7,7]].map {|pos| Rook.new(:blk, pos)}
+    @pieces += [[1,7],[6,7]].map {|pos| Knight.new(:blk,pos)}
+    @pieces += [[2,7],[5,7]].map {|pos| Bishop.new(:blk,pos)}
+    @pieces << Queen.new(:blk,[3,7])
+    @pieces << King.new(:blk,[4,7])
+    @pieces += (0..7).map {|pos| Pawn.new(:blk,[pos,6])}
   end
 
   def board
@@ -101,3 +101,6 @@ class Chess
     false
   end
 end
+
+game = Chess.new
+game.board

@@ -5,7 +5,7 @@ class Pawn < Piece
 
   def movable?(board)
     if @move_count == 0
-      @move_list << first_moves(board)
+      first_moves(board)
     end
 
     return true unless @move_list.empty?
@@ -31,7 +31,11 @@ class Pawn < Piece
   def first_moves(board)
     case @color
     when :wht
-
+      (1..2).each do |n|
+        file = @location[0]-n
+        rank = @location[1]
+        @move_list << [] if board
+      end
     when :blk
     end
   end

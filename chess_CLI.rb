@@ -1,22 +1,27 @@
 class CLIInterface
   def print_board(board,files)
-    rank = 9 
+    ranks = 7
 
     puts "   ---------------------------------"
-    board.each do |row|
-      print " #{rank -= 1}"
+    until ranks < 0 
+      printable_row = Array.new
+
+      print " #{ranks+1}"
       print " |"
 
-      printable_row = row.map do |square|
+      for file in 0..7 do
+        square = board[file][ranks]
         if square == " \u3000"
-          square
+          printable_row << square
         else
-          square.unicode
+          printable_row << square.unicode
         end
       end
 
       print printable_row.join("|")
       puts "|\n   ---------------------------------"
+
+      ranks -= 1
     end
 
     #prints A-H below the board
