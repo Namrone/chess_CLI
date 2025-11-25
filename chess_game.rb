@@ -85,8 +85,8 @@ class Chess
   def convert_coordinates(cords)
     pos = Array.new(2)
 
-    pos[1] = @files.index(cords[0].capitalize)
-    pos[0] = 8 - cords[1].to_i
+    pos[0] = @files.index(cords[0].capitalize)
+    pos[1] = cords[1].to_i - 1
     
     pos
   end
@@ -101,6 +101,3 @@ class Chess
     false
   end
 end
-
-game = Chess.new
-game.board

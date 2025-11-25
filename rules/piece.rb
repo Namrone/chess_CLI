@@ -1,5 +1,5 @@
 class Piece
-  attr_accessor :unicode, :color, :location
+  attr_accessor :unicode, :color, :location, :move_list, :move_count
 
   PIECE_UNICODES = {
     pawn: {wht: " \u265F ", blk: " \u2659 "},
