@@ -32,7 +32,7 @@ class Chess
     @pieces += (0..7).map {|pos| Pawn.new(:blk,[pos,6])}
   end
 
-  def board
+  def display_board
     overlay_pieces
     @cli.print_board(@board,@files)
   end

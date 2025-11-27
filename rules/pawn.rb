@@ -3,24 +3,24 @@ require_relative 'piece'
 class Pawn < Piece
   TYPE = :pawn
 
-  def movable?(board, last_moved)
+  def movable?(board, pieces, last_moved)
     @move_list = Array.new
 
     file = @location[0]
     rank = @location[1]
 
-    forward_move(board, file, rank)
+    forward_move(board, pieces, file, rank)
 
-    if @move_count == 0
-      two_spaces(board, file, rank)
+    if @move_count == 0 && @move_list.size == 1
+      two_spaces(board, pieces, file, rank)
     end
 
     capture_moves(board, file, rank)
     enpassant_moves(last_moved)
 
     @move_count += 1
-    return true unless @move_list.empty?
-    false
+    return false if @move_list.empty?
+    true
   end
   
   def capture_moves(board, file, rank)
@@ -33,14 +33,16 @@ class Pawn < Piece
       rank -= 1
     end
 
-    file += 1
-    @move_list << [file,rank] if board[file][rank].color == opposite_color
-
-    file -= 2
-    @move_list << [file,rank] if board[file][rank] == opposite_color
+    files = [file - 1, file + 1]
+    files.delete_if {|file| file < 0 || file > 7}
+    files.each do |file|
+      next if board[file][rank] == " \u3000"
+      puts "adding at capture_moves"
+      @move_list << [file,rank] if board[file][rank].color == opposite_color      
+    end
   end
   
-  def forward_move(board, file, rank)
+  def forward_move(board, pieces, file, rank)
     case @color
     when :wht
       rank += 1
@@ -48,11 +50,12 @@ class Pawn < Piece
       rank -= 1
     end
 
-    return if @pieces.include?(board[file][rank])
+    return if pieces.include?(board[file][rank])
+    puts "adding at 1st"
     @move_list << [file,rank]
   end
 
-  def two_spaces(board, file, rank)
+  def two_spaces(board, pieces, file, rank)
     case @color
     when :wht
       rank += 2
@@ -60,12 +63,14 @@ class Pawn < Piece
       rank -= 2
     end
 
-    return if @pieces.include?(board[file][rank])
+    return if pieces.include?(board[file][rank])
+    puts "adding at 2nd"
     @move_list << [file,rank]
   end
 
   def enpassant_moves(last_moved)
-    return if last_moved.move_count > 1 || last_moved.unicode != " \u2659 " || last_moved.unicode != " \u265F "
+    return if last_moved == nil
+    return unless last_moved.move_count == 1 || last_moved.unicode == " \u2659 " || last_moved.unicode == " \u265F "
       
     case @color
     when :wht
@@ -78,6 +83,7 @@ class Pawn < Piece
 
     prev_piece_file = last_moved.location[0]
     if prev_piece_file == (@location[0] - 1) || prev_piece_file == (@location[0] + 1)
+      puts "adding at passant"
       @move_list << [prev_piece_file, rank]
     end
   end
