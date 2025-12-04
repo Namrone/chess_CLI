@@ -3,7 +3,7 @@ require_relative 'piece'
 class Pawn < Piece
   TYPE = :pawn
 
-  def movable?(board, pieces, last_moved)
+  def movelist(board, pieces, last_moved)
     @move_list = Array.new
 
     file = @location[0]
@@ -11,18 +11,13 @@ class Pawn < Piece
 
     forward_move(board, pieces, file, rank, 1)
 
+    #if the pawn hasn't moved from original spot then get the 2 tile move
     if @move_count == 0 && @move_list.size == 1
       forward_move(board, pieces, file, rank, 2)
     end
 
     capture_moves(board, pieces, file, rank)
     enpassant_moves(last_moved)
-
-    @move_list.delete_if{|array| !within_board?(array)}
-    return false if @move_list.empty?
-
-    @move_count += 1
-    true
   end
   
   def capture_moves(board, pieces, file, rank)

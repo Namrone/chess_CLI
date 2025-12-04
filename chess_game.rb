@@ -15,6 +15,7 @@ class Chess
     @files = ("A".."H").to_a
     @current_move = Array.new(2)
     @current_player = :wht
+    @last_moved = nil
 
     @pieces = []
     @pieces += [[0,0],[7,0]].map {|pos| Rook.new(:wht, pos)}
@@ -43,7 +44,7 @@ class Chess
     end
   end
 
-  def move_sequence
+  def get_player_piece
     piece = nil
 
     loop do
@@ -54,16 +55,22 @@ class Chess
 
       next if piece == false
       #Continues if player chose one of their movable pieces
-      break if piece.movable?(@board)
+      break if piece.movable?(@board, @pieces, @last_moved)
     end
+  end
+
+  def get_move_location(piece)
+    move_to = nil
 
     loop do
       @cli.destination_request
       move_to = get_player_move
       move_to = convert_coordinates(move_to)
 
-      #break if piece.within_movelist?(@board, move_to) <- method to code in each piece class
+      break if piece.movelist.include?(move_to)
     end
+
+    return move_to
   end
 
   def get_player_move

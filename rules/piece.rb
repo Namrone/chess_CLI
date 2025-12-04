@@ -27,4 +27,14 @@ class Piece
 
     false
   end
+
+  def movable?(board, pieces, last_moved)
+    movelist(board, pieces, last_moved)
+
+    @move_list.delete_if{|array| !within_board?(array)}
+    return false if @move_list.empty?
+
+    @move_count += 1
+    true
+  end
 end
