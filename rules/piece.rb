@@ -18,4 +18,13 @@ class Piece
     @move_list = Array.new
   end
 
+  def within_board?(array)
+    if array[0] >= 0 && array[0] <= 7
+      if array[1] >= 0 && array[1] <=7
+        return true
+      end
+    end
+
+    false
+  end
 end
