@@ -37,6 +37,20 @@ class Piece
     true
   end
 
+  def cross_moves(board)
+    increment_moves(board, 0, 1)
+    increment_moves(board, 0, -1)
+    increment_moves(board, 1, 0)
+    increment_moves(board, -1, 0)
+  end
+
+  def diagonal_moves(board)
+    increment_moves(board, 1, 1)
+    increment_moves(board, 1, -1)
+    increment_moves(board, -1, -1)
+    increment_moves(board, -1, 1)
+  end
+
   def increment_moves(board, f_increment, r_increment)
     file = @location[0]
     rank = @location[1]
