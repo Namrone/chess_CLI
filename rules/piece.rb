@@ -34,7 +34,25 @@ class Piece
     @move_list.delete_if{|array| !within_board?(array)}
     return false if @move_list.empty?
 
-    @move_count += 1
     true
+  end
+
+  def increment_moves(board, f_increment, r_increment)
+    file = @location[0]
+    rank = @location[1]
+
+    loop do
+      file += f_increment
+      rank += r_increment
+
+      return if !within_board?([file,rank])
+
+      if board[file][rank] == " \u3000" 
+        @move_list << [file,rank]        
+      else
+        @move_list << [file,rank] if board[file][rank].color != @color
+        return
+      end
+    end
   end
 end
