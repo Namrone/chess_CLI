@@ -4,8 +4,6 @@ class Pawn < Piece
   TYPE = :pawn
 
   def movelist(board, pieces, last_moved)
-    @move_list = Array.new
-
     file = @location[0]
     rank = @location[1]
 

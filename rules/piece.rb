@@ -29,9 +29,11 @@ class Piece
   end
 
   def movable?(board, pieces, last_moved)
+    @move_list = Array.new
     movelist(board, pieces, last_moved)
 
     @move_list.delete_if{|array| !within_board?(array)}
+    @move_list.uniq!
     return false if @move_list.empty?
 
     true
@@ -49,6 +51,24 @@ class Piece
     increment_moves(board, 1, -1)
     increment_moves(board, -1, -1)
     increment_moves(board, -1, 1)
+  end
+
+  def perimeter_moves(board)
+    file = @location[0]
+    rank = @location[1]
+    perimeter = [[0, 1],[0, -1],[1, 0],[-1, 0],[1, 1],[1, -1],[-1, -1], [-1, 1]]
+
+    perimeter.each do |arr|
+      file += arr[0]
+      rank += arr[1]
+      next unless within_board?([file,rank])
+
+      if board[file][rank] != " \u3000" 
+        next if board[file][rank].color == @color
+      end
+
+      @move_list << [file,rank] 
+    end
   end
 
   def increment_moves(board, f_increment, r_increment)
