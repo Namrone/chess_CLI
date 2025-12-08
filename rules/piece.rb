@@ -28,13 +28,16 @@ class Piece
     false
   end
 
-  def movable?(board, pieces, last_moved)
+  def get_movelist(board,pieces,last_moved)
     @move_list = Array.new
     movelist(board, pieces, last_moved)
 
     @move_list.delete_if{|array| !within_board?(array)}
     @move_list.uniq!
-    return false if @move_list.empty?
+  end
+
+  def movable?(moves)
+    return false if moves.empty?
 
     true
   end
