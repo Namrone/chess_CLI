@@ -22,14 +22,16 @@ class Chess
     @pieces += [[1,0],[6,0]].map {|pos| Knight.new(:wht,pos)}
     @pieces += [[2,0],[5,0]].map {|pos| Bishop.new(:wht,pos)}
     @pieces << Queen.new(:wht,[3,0])
-    @pieces << King.new(:wht,[4,0])
+    @white_king = King.new(:wht,[4,0])
+    @pieces << @white_king
     @pieces += (0..7).map {|pos| Pawn.new(:wht,[pos,1])}
 
     @pieces += [[0,7],[7,7]].map {|pos| Rook.new(:blk, pos)}
     @pieces += [[1,7],[6,7]].map {|pos| Knight.new(:blk,pos)}
     @pieces += [[2,7],[5,7]].map {|pos| Bishop.new(:blk,pos)}
     @pieces << Queen.new(:blk,[3,7])
-    @pieces << King.new(:blk,[4,7])
+    @black_king = King.new(:blk,[4,7])
+    @pieces << @black_king
     @pieces += (0..7).map {|pos| Pawn.new(:blk,[pos,6])}
   end
 

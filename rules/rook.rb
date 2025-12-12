@@ -4,6 +4,8 @@ class Rook < Piece
   TYPE = :rook
 
   def movelist(board, pieces, last_moved)
-    cross_moves(board)
+    list = Array.new
+    list += cross_moves(board)
+    list
   end
 end

@@ -4,22 +4,26 @@ class Pawn < Piece
   TYPE = :pawn
 
   def movelist(board, pieces, last_moved)
+    list = Array.new
     file = @location[0]
     rank = @location[1]
 
-    forward_move(board, pieces, file, rank, 1)
-
+    list << forward_move(board, pieces, file, rank, 1)
+    
     #if the pawn hasn't moved from original spot then get the 2 tile move
-    if @move_count == 0 && @move_list.size == 1
-      forward_move(board, pieces, file, rank, 2)
+    if @move_count == 0 && list.size == 1
+      list << forward_move(board, pieces, file, rank, 2)
     end
 
-    capture_moves(board, pieces, file, rank)
-    enpassant_moves(last_moved)
+    list += capture_moves(board, pieces, file, rank)
+    list << enpassant_moves(last_moved)
+
+    list
   end
   
   def capture_moves(board, pieces, file, rank)
     opposite_color = @color == :wht ? :blk : :wht
+    list = Array.new
 
     case @color
     when :wht
@@ -32,8 +36,10 @@ class Pawn < Piece
     files.each do |file|
       next unless pieces.include?(board[file][rank])
 
-      @move_list << [file,rank] if board[file][rank].color == opposite_color      
+      list << [file,rank] if board[file][rank].color == opposite_color      
     end
+
+    list
   end
   
   def forward_move(board, pieces, file, rank, spaces)
@@ -45,12 +51,13 @@ class Pawn < Piece
     end
 
     return if pieces.include?(board[file][rank])
-    @move_list << [file,rank]
+    
+    [file,rank]
   end
 
   def enpassant_moves(last_moved)
-    return if last_moved == nil
-    return unless last_moved.move_count == 1 || last_moved.unicode == " \u2659 " || last_moved.unicode == " \u265F "
+    return [] if last_moved == nil
+    return [] unless last_moved.move_count == 1 || last_moved.unicode == " \u2659 " || last_moved.unicode == " \u265F "
       
     case @color
     when :wht
@@ -63,7 +70,7 @@ class Pawn < Piece
 
     prev_piece_file = last_moved.location[0]
     if prev_piece_file == (@location[0] - 1) || prev_piece_file == (@location[0] + 1)
-      @move_list << [prev_piece_file, rank]
+      return [prev_piece_file, rank]
     end
   end
 

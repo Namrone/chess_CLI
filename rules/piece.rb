@@ -28,12 +28,14 @@ class Piece
     false
   end
 
-  def get_movelist(board,pieces,last_moved)
-    @move_list = Array.new
-    movelist(board, pieces, last_moved)
+  def get_movelist(board, pieces, king, last_moved)
+    list = Array.new
+    list += movelist(board, pieces, last_moved)
 
-    @move_list.delete_if{|array| !within_board?(array)}
-    @move_list.uniq!
+    list.delete_if{|array| !within_board?(array)}
+    @move_list = list.uniq
+
+    safe_moves(king,board) unless @move_list.empty?
   end
 
   def movable?(moves)
@@ -43,23 +45,32 @@ class Piece
   end
 
   def cross_moves(board)
-    increment_moves(board, 0, 1)
-    increment_moves(board, 0, -1)
-    increment_moves(board, 1, 0)
-    increment_moves(board, -1, 0)
+    moves = Array.new
+
+    moves += increment_moves(board, 0, 1)
+    moves += increment_moves(board, 0, -1)
+    moves += increment_moves(board, 1, 0)
+    moves += increment_moves(board, -1, 0)
+
+    return moves
   end
 
   def diagonal_moves(board)
-    increment_moves(board, 1, 1)
-    increment_moves(board, 1, -1)
-    increment_moves(board, -1, -1)
-    increment_moves(board, -1, 1)
+    moves = Array.new
+
+    moves += increment_moves(board, 1, 1)
+    moves += increment_moves(board, 1, -1)
+    moves += increment_moves(board, -1, -1)
+    moves += increment_moves(board, -1, 1)
+
+    return moves
   end
 
   def perimeter_moves(board)
     file = @location[0]
     rank = @location[1]
     perimeter = [[0, 1],[0, -1],[1, 0],[-1, 0],[1, 1],[1, -1],[-1, -1], [-1, 1]]
+    moves = Array.new
 
     perimeter.each do |arr|
       file += arr[0]
@@ -70,26 +81,65 @@ class Piece
         next if board[file][rank].color == @color
       end
 
-      @move_list << [file,rank] 
+      moves << [file,rank] 
     end
+
+    return moves
   end
 
   def increment_moves(board, f_increment, r_increment)
     file = @location[0]
     rank = @location[1]
+    moves = Array.new
 
     loop do
       file += f_increment
       rank += r_increment
 
-      return if !within_board?([file,rank])
+      break if !within_board?([file,rank])
 
       if board[file][rank] == " \u3000" 
-        @move_list << [file,rank]        
+        moves << [file,rank]        
       else
-        @move_list << [file,rank] if board[file][rank].color != @color
-        return
+        moves << [file,rank] if board[file][rank].color != @color
+        return []
       end
     end
+
+    return moves
+  end
+
+  def knight_locations(board)
+    moves = [[2,1],[2,-1],[1,2],[-1,2],[-2,1], [-2,-1], [1,-2], [-1,-2]]
+    locations = Array.new
+
+    moves.each do |direction|
+      file = @location[0] + direction[0]
+      rank = @location[1] + direction[1]
+      
+      #skip if the location has a piece that's the same color as the current piece
+      next if board[file][rank].is_a?(Piece) && board[file][rank].color == @color
+      locations << [file,rank]
+    end
+
+    return locations
+  end
+
+  #removes moves that are illegal with a checked king
+  def safe_moves(king, board)
+    board[@location[0]][@location[1]] = " \u3000" 
+
+    @move_list.delete_if do |move|
+      square = board[move[0]][move[1]]
+      board[move[0]][move[1]] = self
+
+      king_checklist = king.get_possible_checks(board)
+      check = king.in_check?(board,king_checklist)
+
+      board[move[0]][move[1]] = square
+      check
+    end
+
+    board[@location[0]][@location[1]] = self
   end
 end
