@@ -10,6 +10,10 @@ class Piece
     king: {wht: " \u265A ", blk: " \u2654 "}
   }
 
+  DIAGONAL_DIRECTIONS = [[1,1],[1,-1],[-1,1],[-1,-1]]
+  CROSS_DIRECTIONS = [[0,1],[0,-1],[-1,0],[1,0]]
+  PERIMETER_DIRECTIONS = [[0, 1],[0, -1],[1, 0],[-1, 0],[1, 1],[1, -1],[-1, -1], [-1, 1]]
+
   def initialize(color, location)
     @color = color
     @location = location
@@ -32,7 +36,7 @@ class Piece
     list = Array.new
     list += movelist(board, pieces, last_moved)
 
-    list.delete_if{|array| !within_board?(array)}
+    list.delete_if{|array| !within_board?(array) unless array.empty?}
     @move_list = list.uniq
 
     safe_moves(king,board) unless @move_list.empty?
@@ -47,10 +51,9 @@ class Piece
   def cross_moves(board)
     moves = Array.new
 
-    moves += increment_moves(board, 0, 1)
-    moves += increment_moves(board, 0, -1)
-    moves += increment_moves(board, 1, 0)
-    moves += increment_moves(board, -1, 0)
+    CROSS_DIRECTIONS.each do |f_direction, r_direction|
+      moves += increment_moves(board,f_direction,r_direction)
+    end
 
     return moves
   end
@@ -58,23 +61,19 @@ class Piece
   def diagonal_moves(board)
     moves = Array.new
 
-    moves += increment_moves(board, 1, 1)
-    moves += increment_moves(board, 1, -1)
-    moves += increment_moves(board, -1, -1)
-    moves += increment_moves(board, -1, 1)
+    DIAGONAL_DIRECTIONS.each do |f_direction, r_direction|
+      moves += increment_moves(board,f_direction,r_direction)
+    end
 
     return moves
   end
 
   def perimeter_moves(board)
-    file = @location[0]
-    rank = @location[1]
-    perimeter = [[0, 1],[0, -1],[1, 0],[-1, 0],[1, 1],[1, -1],[-1, -1], [-1, 1]]
     moves = Array.new
 
-    perimeter.each do |arr|
-      file += arr[0]
-      rank += arr[1]
+    PERIMETER_DIRECTIONS.each do |f_direction,r_direction|
+      file = @location[0] + f_direction
+      rank = @location[1] + r_direction
       next unless within_board?([file,rank])
 
       if board[file][rank] != " \u3000" 
@@ -102,7 +101,7 @@ class Piece
         moves << [file,rank]        
       else
         moves << [file,rank] if board[file][rank].color != @color
-        return []
+        return moves
       end
     end
 
@@ -118,6 +117,7 @@ class Piece
       rank = @location[1] + direction[1]
       
       #skip if the location has a piece that's the same color as the current piece
+      next unless within_board?([file,rank])
       next if board[file][rank].is_a?(Piece) && board[file][rank].color == @color
       locations << [file,rank]
     end

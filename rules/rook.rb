@@ -8,4 +8,8 @@ class Rook < Piece
     list += cross_moves(board)
     list
   end
+
+  def attack?(board,target)
+    
+  end
 end

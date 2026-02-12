@@ -12,4 +12,8 @@ class Queen < Piece
 
     list
   end
+
+  def attack?(board,target)
+    
+  end
 end

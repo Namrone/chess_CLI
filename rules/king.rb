@@ -10,17 +10,20 @@ class King < Piece
     if @move_count == 0
       list += castle_moves(board,pieces)
     end
-
+ 
     list
   end
 
   def castle_moves(board,pieces)
+    return [] if @move_count > 0
+
     list = Array.new
     queenside_files = [1,2,3]
     kingside_files = [5,6]
 
     rank = @color == :wht ? 0 : 7
 
+    #Finds if both corners are rooks and haven't moved
     if board[0][rank].is_a?(Rook) && board[0][rank].move_count == 0
       list << [2,rank] if empty_spaces?(board, queenside_files,rank)
     end
@@ -28,7 +31,7 @@ class King < Piece
     if board[7][rank].is_a?(Rook) && board[7][rank].move_count == 0
       list << [6,rank] if empty_spaces?(board, kingside_files, rank)
     end
-
+ 
     list
   end
 
@@ -48,7 +51,7 @@ class King < Piece
     squares += perimeter_moves(board)
     squares += knight_locations(board)
 
-    return squares if squares == nil || squares.empty?
+    return [] if squares == nil || squares.empty?
     squares.delete_if{|array| !within_board?(array)}
     squares.uniq!
 
@@ -72,5 +75,9 @@ class King < Piece
     end
 
     true
+  end
+
+  def attack?(board,target)
+    
   end
 end

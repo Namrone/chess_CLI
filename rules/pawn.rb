@@ -16,7 +16,7 @@ class Pawn < Piece
     end
 
     list += capture_moves(board, pieces, file, rank)
-    list << enpassant_moves(last_moved)
+    list += enpassant_moves(last_moved)
 
     list
   end
@@ -74,4 +74,17 @@ class Pawn < Piece
     end
   end
 
+  def attack_square?(board,target)
+    ranks = @color == :wht ? 1 : -1
+    files = [1,-1]
+
+    files.each do |file|
+      attack = [@location[0] + file, @location[1] + ranks]
+      next unless self.within_board?(attack)
+
+      return true if attack == target
+    end
+
+    false
+  end
 end
