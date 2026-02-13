@@ -9,7 +9,7 @@ class Bishop < Piece
     list
   end
 
-  def attack?(board,target)
+  def attack_square?(board,target)
     DIAGONAL_DIRECTIONS.each do |f_direction, r_direction|
       file = @location[0] + f_direction
       rank = @location[1] + r_direction

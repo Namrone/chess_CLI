@@ -12,7 +12,7 @@ class Queen < Piece
     list
   end
 
-  def attack?(board,target)
+  def attack_square?(board,target)
     queen_directions = DIAGONAL_DIRECTIONS + CROSS_DIRECTIONS
     
     queen_directions.each do |f_direction,r_direction|
