@@ -124,22 +124,4 @@ class Piece
 
     return locations
   end
-
-  #removes moves that are illegal with a checked king
-  def safe_moves(king, board)
-    board[@location[0]][@location[1]] = " \u3000" 
-
-    @move_list.delete_if do |move|
-      square = board[move[0]][move[1]]
-      board[move[0]][move[1]] = self
-
-      king_checklist = king.get_possible_checks(board)
-      check = king.in_check?(board,king_checklist)
-
-      board[move[0]][move[1]] = square
-      check
-    end
-
-    board[@location[0]][@location[1]] = self
-  end
 end

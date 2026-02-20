@@ -43,40 +43,6 @@ class King < Piece
     true
   end
 
-  def get_possible_checks(board)
-    squares = Array.new
-
-    squares += cross_moves(board)
-    squares += diagonal_moves(board)
-    squares += perimeter_moves(board)
-    squares += knight_locations(board)
-
-    return [] if squares == nil || squares.empty?
-    squares.delete_if{|array| !within_board?(array)}
-    squares.uniq!
-
-    squares
-  end
-
-  def in_check?(board, squares)
-    squares.each do |square|
-      file = square[0]
-      rank = square[1]
-
-      return true if board[file][rank].is_a?(Piece)
-    end
-
-    false
-  end
-
-  def checkmate?(pieces)
-    pieces.each do |piece|
-      return false if piece.color == @color && !piece.move_list.empty?
-    end
-
-    true
-  end
-
   def attack_square?(board,target)
     PERIMETER_DIRECTIONS.each do |f_direction,r_direction|
       file = @locaiton[0] + f_direction

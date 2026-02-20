@@ -109,4 +109,43 @@ class Chess
     @cli.nopiece_error(@current_player)
     false
   end
+
+  #removes moves that are illegal with a checked king
+  def safe_moves(piece)
+    piece_file = piece.location[0]
+    piece_rank = piece.location[1]
+    @board[piece_file][piece_rank] = " \u3000" 
+
+    king_square = @current_player == :wht ? @white_king.location : @black_king.location
+
+    piece.move_list.delete_if do |move|
+      square = @board[move[0]][move[1]]
+      @board[move[0]][move[1]] = piece
+
+      check = in_check?(@board, king_square)
+
+      @board[move[0]][move[1]] = square
+      check
+    end
+
+    @board[piece_file][piece_rank] = piece
+  end
+
+  def in_check?(temp_board, square)
+    @pieces.each do |piece|
+      next if piece.color == @current_player
+
+      return true if piece.attack_square(temp_board, square)
+    end
+
+    false
+  end
+
+  def checkmate?
+    @pieces.each do |piece|
+      return false if piece.color == @color && !piece.move_list.empty?
+    end
+
+    true
+  end
 end
