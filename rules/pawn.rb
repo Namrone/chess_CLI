@@ -34,7 +34,7 @@ class Pawn < Piece
 
     files = [file - 1, file + 1]
     files.each do |file|
-      next unless pieces.include?(board[file][rank])
+      next unless within_board?([file,rank]) && pieces.include?(board[file][rank])
 
       list << [file,rank] if board[file][rank].color == opposite_color      
     end

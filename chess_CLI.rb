@@ -43,4 +43,8 @@ class CLIInterface
   def nopiece_error(player)
     puts "The given position doesn't have a #{player} piece at that location"
   end
+
+  def unmovable_piece
+    puts "The chosen piece cannot be moved"
+  end
 end

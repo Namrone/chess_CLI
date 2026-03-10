@@ -16,13 +16,13 @@ class Rook < Piece
 
       while within_board?([file,rank])
         return true if target == [file,rank]
-
+        
         break if board[file][rank].is_a?(Piece)
-
+        
         file += f_direction
         rank += r_direction
       end
-      false
     end
+    false
   end
 end

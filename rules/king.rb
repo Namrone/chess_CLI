@@ -45,7 +45,7 @@ class King < Piece
 
   def attack_square?(board,target)
     PERIMETER_DIRECTIONS.each do |f_direction,r_direction|
-      file = @locaiton[0] + f_direction
+      file = @location[0] + f_direction
       rank = @location[1] + r_direction
 
       return true if target == [file,rank]

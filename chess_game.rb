@@ -16,7 +16,9 @@ class Chess
     @current_move = Array.new(2)
     @current_player = :wht
     @last_moved = nil
+    @fifty_moves_rule = 0
 
+    #Initialize white pieces
     @pieces = []
     @pieces += [[0,0],[7,0]].map {|pos| Rook.new(:wht, pos)}
     @pieces += [[1,0],[6,0]].map {|pos| Knight.new(:wht,pos)}
@@ -26,6 +28,7 @@ class Chess
     @pieces << @white_king
     @pieces += (0..7).map {|pos| Pawn.new(:wht,[pos,1])}
 
+    #Initialize black pieces
     @pieces += [[0,7],[7,7]].map {|pos| Rook.new(:blk, pos)}
     @pieces += [[1,7],[6,7]].map {|pos| Knight.new(:blk,pos)}
     @pieces += [[2,7],[5,7]].map {|pos| Bishop.new(:blk,pos)}
@@ -46,33 +49,47 @@ class Chess
     end
   end
 
-  def get_player_piece
-    piece = nil
+  def get_pieces_movelist
+    @pieces.each do |piece|
+      next unless piece.color == @current_player
+      
+      piece.get_movelist(@board,@pieces,@last_moved)
+    end
+    
+    @pieces.each do |piece| 
+      next if piece.move_list == nil || piece.move_list.empty?
+      
+      safe_moves(piece) unless piece.move_list == nil || piece.move_list.empty?
+    end
+  end
 
+  #Sequence to get a movable piece
+  def get_player_piece
     loop do
       @cli.origin_request
       move_from = get_player_move
       move_from = convert_coordinates(move_from)
       piece = chosen_piece?(move_from)
 
-      next if piece == false
-      #Continues if player chose one of their movable pieces
-      break if piece.movable?(@board, @pieces, @last_moved)
+      #Confirms player chose a movable piece
+      next unless piece.is_a?(Piece)
+      return piece if piece.movable?
+      @cli.unmovable_piece
     end
   end
 
   def get_move_location(piece)
-    move_to = nil
+    cords = nil
 
     loop do
       @cli.destination_request
       move_to = get_player_move
-      move_to = convert_coordinates(move_to)
+      cords = convert_coordinates(move_to)
 
-      break if piece.movelist.include?(move_to)
+      break if piece.movelist.include?(cords)
     end
 
-    return move_to
+    return cords
   end
 
   def get_player_move
@@ -119,33 +136,64 @@ class Chess
     king_square = @current_player == :wht ? @white_king.location : @black_king.location
 
     piece.move_list.delete_if do |move|
-      square = @board[move[0]][move[1]]
+      removed_piece = @board[move[0]][move[1]]
+      @pieces.delete(removed_piece) if removed_piece.is_a?(Piece)
+
       @board[move[0]][move[1]] = piece
 
+      king_square = move if piece.is_a?(King)
       check = in_check?(@board, king_square)
 
-      @board[move[0]][move[1]] = square
+      @board[move[0]][move[1]] = removed_piece
+      @pieces << removed_piece if removed_piece.is_a?(Piece)
+      
       check
     end
 
     @board[piece_file][piece_rank] = piece
   end
 
-  def in_check?(temp_board, square)
+  #checks if king is in check
+  def in_check?(temp_board, king_square)
     @pieces.each do |piece|
       next if piece.color == @current_player
 
-      return true if piece.attack_square(temp_board, square)
+      return true if piece.attack_square?(temp_board, king_square)
     end
 
     false
   end
 
+  #checks if current player is checkmated
   def checkmate?
     @pieces.each do |piece|
       return false if piece.color == @color && !piece.move_list.empty?
     end
 
     true
+  end
+
+  #tests for stalemates and draws
+  def stalemate?
+    opponent_king = @current_player == :wht ? @black_king : @white_king
+
+    return true if no_king_moves_stalemate?(opponent_king)
+    return true if fiftey_move_draw?
+  end
+
+  def no_king_moves_stalemate?(king)
+    @pieces.each do |piece|
+      if piece.color == @current_player
+        return false if piece.attack_square?(@board,king.location)  
+      else
+        return false if piece.move_list.length > 0
+      end
+    end
+    true
+  end
+
+  def fiftey_move_draw?
+    return true if @fifty_moves_rule >= 50
+    false
   end
 end
