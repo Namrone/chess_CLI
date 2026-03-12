@@ -72,9 +72,11 @@ class Chess
       piece = chosen_piece?(move_from)
 
       #Confirms player chose a movable piece
-      next unless piece.is_a?(Piece)
-      return piece if piece.movable?
-      @cli.unmovable_piece
+      if piece.is_a?(Piece)
+        return piece unless piece.move_list.empty? || piece.color != @current_player
+        
+        @cli.unmovable_piece
+      end
     end
   end
 
@@ -86,7 +88,7 @@ class Chess
       move_to = get_player_move
       cords = convert_coordinates(move_to)
 
-      break if piece.movelist.include?(cords)
+      break if piece.move_list.include?(cords)
     end
 
     return cords
@@ -119,12 +121,14 @@ class Chess
 
   #Returns the piece the player chose to move otherwise returns false
   def chosen_piece?(cords)
-    @pieces.each do |piece|
-      return piece if piece.color == @current_player && piece.location == cords
-    end
-    
+    file = cords[0]
+    rank = cords[1]
+    piece = @board[file][rank]
+
+    return piece if piece.is_a?(Piece)
+
     @cli.nopiece_error(@current_player)
-    false
+    return false
   end
 
   #removes moves that are illegal with a checked king
@@ -151,6 +155,27 @@ class Chess
     end
 
     @board[piece_file][piece_rank] = piece
+  end
+
+  #Moves the piece on the board and removes enemy piece if affected
+  def move_piece(piece, move_to)
+    @board[piece.location[0]][piece.location[1]] = " \u3000" 
+    
+    file = move_to[0]
+    rank = move_to[1]
+
+    if @board[file][rank].is_a?(Piece)
+      @pieces.delete(@board[file][rank])
+    end
+
+    @board[file][rank] = piece
+    piece.location = move_to
+  end
+
+  def fifty_moves_reset(piece, move_to)
+    if piece.is_a?(Pawn) || board[move_to[0]][move_to[1]].is_a?(Piece)
+      @fifty_moves_rule = 0
+    end
   end
 
   #checks if king is in check
@@ -192,7 +217,7 @@ class Chess
     true
   end
 
-  def fiftey_move_draw?
+  def fifty_move_draw?
     return true if @fifty_moves_rule >= 50
     false
   end
