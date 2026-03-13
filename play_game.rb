@@ -11,6 +11,8 @@ until end_game
   destination = game.get_move_location(piece)
   game.fifty_moves_reset(piece, destination)
   game.move_piece(piece, destination)
+  end_game = true if game.checkmate? || game.stalemate?
+  game.change_player
   break
 end
 

@@ -17,6 +17,7 @@ class Chess
     @current_player = :wht
     @last_moved = nil
     @fifty_moves_rule = 0
+    @player_checked = false
 
     #Initialize white pieces
     @pieces = []
@@ -36,10 +37,12 @@ class Chess
     @black_king = King.new(:blk,[4,7])
     @pieces << @black_king
     @pieces += (0..7).map {|pos| Pawn.new(:blk,[pos,6])}
+
+    overlay_pieces
   end
 
   def display_board
-    overlay_pieces
+    @cli.print_player_checked(@player_checked, @current_player)
     @cli.print_board(@board,@files)
   end
 
@@ -86,21 +89,21 @@ class Chess
     loop do
       @cli.destination_request
       move_to = get_player_move
-      cords = convert_coordinates(move_to)
 
-      break if piece.move_list.include?(cords)
+      if valid_coordinates?(move_to)
+        cords = convert_coordinates(move_to)
+        return cords if piece.move_list.include?(cords)
+        @cli.invalid_move_error
+      else
+        @cli.coordinate_error
+      end
     end
-
-    return cords
   end
 
   def get_player_move
-    loop do 
-      move = gets.chomp
-      return move if valid_coordinates?(move)
-
-      @cli.coordinate_error
-    end
+    move = gets.chomp
+    
+    move
   end
 
   #tests if player entry is within the range of the board
@@ -192,7 +195,7 @@ class Chess
   #checks if current player is checkmated
   def checkmate?
     @pieces.each do |piece|
-      return false if piece.color == @color && !piece.move_list.empty?
+      return false if piece.color == @current_player && !piece.move_list.empty?
     end
 
     true
@@ -204,21 +207,39 @@ class Chess
 
     return true if no_king_moves_stalemate?(opponent_king)
     return true if fiftey_move_draw?
+    
+    false
   end
 
   def no_king_moves_stalemate?(king)
     @pieces.each do |piece|
       if piece.color == @current_player
-        return false if piece.attack_square?(@board,king.location)  
+        if piece.attack_square?(@board,king.location)
+          @player_checked = true
+          return false
+        end
       else
         return false if piece.move_list.length > 0
       end
     end
+    
     true
   end
 
   def fifty_move_draw?
     return true if @fifty_moves_rule >= 50
+
     false
+  end
+
+  def change_player
+    @current_player = current_player == :wht ? :blk : :wht
+  end
+
+  def load_position(position_pieces)
+    @pieces = position_pieces
+    @board = Array.new(8) { Array.new(8, " \u3000") }
+    overlay_pieces
+    get_pieces_movelist
   end
 end

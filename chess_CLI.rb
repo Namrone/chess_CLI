@@ -28,16 +28,27 @@ class CLIInterface
     puts "   | " + files.join(" | ")
   end
 
+  def print_player_checked(check, player_color)
+    if check
+      color = player_color == :wht ? "White" : "Black"
+      puts "#{color} is in check"
+    end
+  end
+
   def origin_request
-    print "Please enter the coordinates of the piece you'd like to move. Once you choose a piece there's no changing (touch-move): "
+    puts "Please enter the coordinates of the piece you'd like to move. Once you choose a piece there's no changing (touch-move): "
   end
 
   def destination_request
-    print "Please enter the coordinates of where you want to move the piece: "
+    puts "Please enter the coordinates of where you want to move the piece: "
   end
 
   def coordinate_error
-    print "\nPlease enter a valid coordinate. Starting with Files(A-H) then Ranks(1-8) (ie. C4):"
+    puts "\nPlease enter a valid coordinate. Starting with Files(A-H) then Ranks(1-8) (ie. C4):"
+  end
+
+  def invalid_move_error
+    puts "\nThat was not a valid move for that piece."
   end
 
   def nopiece_error(player)
