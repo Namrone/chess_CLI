@@ -8,11 +8,11 @@ class Pawn < Piece
     file = @location[0]
     rank = @location[1]
 
-    list << forward_move(board, pieces, file, rank, 1)
-    
+    list += forward_move(board, file, rank, 1)
+
     #if the pawn hasn't moved from original spot then get the 2 tile move
     if @move_count == 0 && list.size == 1
-      list << forward_move(board, pieces, file, rank, 2)
+      list += forward_move(board, file, rank, 2)
     end
 
     list += capture_moves(board, pieces, file, rank)
@@ -42,7 +42,7 @@ class Pawn < Piece
     list
   end
   
-  def forward_move(board, pieces, file, rank, spaces)
+  def forward_move(board, file, rank, spaces)
     case @color
     when :wht
       rank += spaces
@@ -50,9 +50,9 @@ class Pawn < Piece
       rank -= spaces
     end
 
-    return if pieces.include?(board[file][rank])
+    return [] if board[file][rank].is_a?(Piece)
     
-    [file,rank]
+    return [[file,rank]]
   end
 
   def enpassant_moves(last_moved)

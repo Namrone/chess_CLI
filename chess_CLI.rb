@@ -32,6 +32,8 @@ class CLIInterface
     if check
       color = player_color == :wht ? "White" : "Black"
       puts "#{color} is in check"
+    else
+      puts "      It is #{player_color}'s turn"
     end
   end
 
@@ -57,5 +59,9 @@ class CLIInterface
 
   def unmovable_piece
     puts "The chosen piece cannot be moved"
+  end
+
+  def checkmated(player)
+    puts "#{player} has been checkmated"
   end
 end

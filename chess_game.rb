@@ -70,7 +70,7 @@ class Chess
   def get_player_piece
     loop do
       @cli.origin_request
-      move_from = get_player_move
+      move_from = player_input
       move_from = convert_coordinates(move_from)
       piece = chosen_piece?(move_from)
 
@@ -88,7 +88,7 @@ class Chess
 
     loop do
       @cli.destination_request
-      move_to = get_player_move
+      move_to = player_input
 
       if valid_coordinates?(move_to)
         cords = convert_coordinates(move_to)
@@ -100,7 +100,7 @@ class Chess
     end
   end
 
-  def get_player_move
+  def player_input
     move = gets.chomp
     
     move
@@ -149,7 +149,9 @@ class Chess
       @board[move[0]][move[1]] = piece
 
       king_square = move if piece.is_a?(King)
+
       check = in_check?(@board, king_square)
+      @player_checked = true if check
 
       @board[move[0]][move[1]] = removed_piece
       @pieces << removed_piece if removed_piece.is_a?(Piece)
@@ -173,11 +175,14 @@ class Chess
 
     @board[file][rank] = piece
     piece.location = move_to
+    piece.move_count += 1
   end
 
   def fifty_moves_reset(piece, move_to)
     if piece.is_a?(Pawn) || board[move_to[0]][move_to[1]].is_a?(Piece)
       @fifty_moves_rule = 0
+    else
+      @fifty_moves_rule += 1
     end
   end
 
@@ -192,13 +197,28 @@ class Chess
     false
   end
 
-  #checks if current player is checkmated
   def checkmate?
+    current_pieces = []
+    opponent_pieces = []
+
     @pieces.each do |piece|
-      return false if piece.color == @current_player && !piece.move_list.empty?
+      if piece.color == @current_player
+        current_pieces << piece
+      else
+        opponent_pieces << piece
+      end
     end
 
-    true
+    #Returns false if the player has a piece that can still move
+    current_pieces.each{|piece| return false unless piece.move_list.empty?}
+    
+    #Returns true if the player's king is under attack w/ no movable piece
+    if @player_checked
+      @cli.checkmated(@current_player)
+      return true
+    end
+
+    false
   end
 
   #tests for stalemates and draws
@@ -206,21 +226,14 @@ class Chess
     opponent_king = @current_player == :wht ? @black_king : @white_king
 
     return true if no_king_moves_stalemate?(opponent_king)
-    return true if fiftey_move_draw?
+    return true if fifty_move_draw?
     
     false
   end
 
   def no_king_moves_stalemate?(king)
     @pieces.each do |piece|
-      if piece.color == @current_player
-        if piece.attack_square?(@board,king.location)
-          @player_checked = true
-          return false
-        end
-      else
-        return false if piece.move_list.length > 0
-      end
+        return false if piece.color == @current_player && !piece.move_list.empty?
     end
     
     true
@@ -233,7 +246,8 @@ class Chess
   end
 
   def change_player
-    @current_player = current_player == :wht ? :blk : :wht
+    @current_player = @current_player == :wht ? :blk : :wht
+    @player_checked = false
   end
 
   def load_position(position_pieces)

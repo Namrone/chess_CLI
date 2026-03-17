@@ -36,7 +36,7 @@ class Piece
     list = Array.new
     list += movelist(board, pieces, last_moved)
 
-    list.delete_if{|array| !within_board?(array) unless array == nil || array.empty?}
+    list.select{|array| within_board?(array)}
     @move_list = list.uniq
   end
 
