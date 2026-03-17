@@ -68,19 +68,30 @@ class Chess
 
   #Sequence to get a movable piece
   def get_player_piece
+    @cli.origin_request
+    piece = nil
+    
     loop do
-      @cli.origin_request
       move_from = player_input
-      move_from = convert_coordinates(move_from)
-      piece = chosen_piece?(move_from)
 
-      #Confirms player chose a movable piece
-      if piece.is_a?(Piece)
-        return piece unless piece.move_list.empty? || piece.color != @current_player
-        
-        @cli.unmovable_piece
+      if valid_coordinates?(move_from)
+        move_from = convert_coordinates(move_from)
+        piece = board[move_from[0]][move_from[1]]
+
+        if !piece.is_a?(Piece) || piece.color != @current_player
+          @cli.nopiece_error(@current_player)
+        elsif piece.move_list.empty?
+          @cli.unmovable_piece
+        else
+          break
+        end
+
+      else
+        @cli.coordinate_error
       end
     end
+
+    piece
   end
 
   def get_move_location(piece)
@@ -122,17 +133,19 @@ class Chess
     pos
   end
 
-  #Returns the piece the player chose to move otherwise returns false
-  def chosen_piece?(cords)
-    file = cords[0]
-    rank = cords[1]
-    piece = @board[file][rank]
+  # #Returns the piece the player chose to move otherwise returns false
+  # def chosen_piece?(cords)
+  #   unless valid_coordinates?(cords)
+  #     @cli.nopiece_error(@current_player)
+  #     return false
+  #   end
 
-    return piece if piece.is_a?(Piece)
+  #   file = cords[0]
+  #   rank = cords[1]
+  #   piece = @board[file][rank]
 
-    @cli.nopiece_error(@current_player)
-    return false
-  end
+  #   return piece if piece.is_a?(Piece)
+  # end
 
   #removes moves that are illegal with a checked king
   def safe_moves(piece)
