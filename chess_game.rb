@@ -173,8 +173,14 @@ class Chess
       @pieces.delete(@board[file][rank])
     end
 
+    #Pawn promotion
+    if piece.is_a?(Pawn) && rank == 0 || rank == 7
+      piece = pawn_promotion(piece,[file,rank])
+    else
+      piece.location = move_to
+    end
+    
     @board[file][rank] = piece
-    piece.location = move_to
     piece.move_count += 1
   end
 
@@ -250,10 +256,33 @@ class Chess
     @player_checked = false
   end
 
-  def load_position(position_pieces)
-    @pieces = position_pieces
-    @board = Array.new(8) { Array.new(8, " \u3000") }
-    overlay_pieces
-    get_pieces_movelist
+  def pawn_promotion(piece, cords)
+    @cli.pawn_promotion_request
+    @pieces.delete(piece)
+    replacement = nil
+
+    loop do
+      promo = gets.chomp.upcase
+
+      case promo
+      when "Q", "QUEEN"
+        replacement = Queen.new((piece.color),cords)
+      when "R", "ROOK"
+        replacement = Rook.new((piece.color),cords)
+      when "B", "BISHOP"
+        replacement = Bishop.new((piece.color),cords)
+      when "KN", "KNIGHT"
+        replacement = Knight.new((piece.color),cords)
+      else
+        @cli.invalid_promotion
+        next
+      end
+
+      replacement.move_count = piece.move_count
+      break
+    end
+
+    @pieces << replacement
+    return replacement
   end
 end

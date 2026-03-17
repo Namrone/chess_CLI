@@ -61,6 +61,14 @@ class CLIInterface
     puts "The chosen piece cannot be moved"
   end
 
+  def pawn_promotion_request
+    puts "What piece would you like to promot to? (Q)ueen, (R)ook, (B)ishop, (Kn)ight"
+  end
+
+  def invalid_promotion
+    puts "Please enter either Q,R,B, or KN"
+  end
+
   def checkmated(player)
     puts "#{player} has been checkmated"
   end
