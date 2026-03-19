@@ -7,7 +7,7 @@ require_relative "rules/queen"
 require_relative "rules/king"
 
 class Chess
-  attr_accessor :board, :pieces
+  attr_accessor :board, :pieces, :current_player
 
   def initialize
     @cli = CLIInterface.new
@@ -53,16 +53,15 @@ class Chess
   end
 
   def get_pieces_movelist
-    @pieces.each do |piece|
+    @pieces.dup.each do |piece|
       next unless piece.color == @current_player
-      
       piece.get_movelist(@board,@pieces,@last_moved)
     end
     
-    @pieces.each do |piece| 
-      next if piece.move_list == nil || piece.move_list.empty?
+    @pieces.dup.each do |piece| 
+      next unless piece.color == @current_player
       
-      safe_moves(piece) unless piece.move_list == nil || piece.move_list.empty?
+      safe_moves(piece) unless piece.move_list.empty?
     end
   end
 
@@ -133,20 +132,6 @@ class Chess
     pos
   end
 
-  # #Returns the piece the player chose to move otherwise returns false
-  # def chosen_piece?(cords)
-  #   unless valid_coordinates?(cords)
-  #     @cli.nopiece_error(@current_player)
-  #     return false
-  #   end
-
-  #   file = cords[0]
-  #   rank = cords[1]
-  #   piece = @board[file][rank]
-
-  #   return piece if piece.is_a?(Piece)
-  # end
-
   #removes moves that are illegal with a checked king
   def safe_moves(piece)
     piece_file = piece.location[0]
@@ -154,24 +139,24 @@ class Chess
     @board[piece_file][piece_rank] = " \u3000" 
 
     king_square = @current_player == :wht ? @white_king.location : @black_king.location
-
+   
     piece.move_list.delete_if do |move|
       removed_piece = @board[move[0]][move[1]]
       @pieces.delete(removed_piece) if removed_piece.is_a?(Piece)
-
+      
       @board[move[0]][move[1]] = piece
-
+      
       king_square = move if piece.is_a?(King)
-
+      
       check = in_check?(@board, king_square)
       @player_checked = true if check
-
+      
       @board[move[0]][move[1]] = removed_piece
       @pieces << removed_piece if removed_piece.is_a?(Piece)
       
       check
     end
-
+    
     @board[piece_file][piece_rank] = piece
   end
 
@@ -187,7 +172,7 @@ class Chess
     end
 
     #Pawn promotion
-    if piece.is_a?(Pawn) && rank == 0 || rank == 7
+    if piece.is_a?(Pawn) && (rank == 0 || rank == 7)
       piece = pawn_promotion(piece,[file,rank])
     else
       piece.location = move_to
@@ -233,7 +218,7 @@ class Chess
     
     #Returns true if the player's king is under attack w/ no movable piece
     if @player_checked
-      @cli.checkmated(@current_player)
+      @player_checked = "mated"
       return true
     end
 
@@ -255,13 +240,15 @@ class Chess
         return false if piece.color == @current_player && !piece.move_list.empty?
     end
     
+    @player_checked = "tie"
     true
   end
 
   def fifty_move_draw?
-    return true if @fifty_moves_rule >= 50
+    return false unless @fifty_moves_rule >= 50
 
-    false
+    @player_checked = "tie"
+    true
   end
 
   def change_player
@@ -298,4 +285,11 @@ class Chess
     @pieces << replacement
     return replacement
   end
+
+  def load_position(position_pieces)
+    @pieces = position_pieces
+    @board = Array.new(8) { Array.new(8, " \u3000") }
+    overlay_pieces
+    get_pieces_movelist
+  end  
 end

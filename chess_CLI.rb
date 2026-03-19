@@ -29,11 +29,16 @@ class CLIInterface
   end
 
   def print_player_checked(check, player_color)
-    if check
-      color = player_color == :wht ? "White" : "Black"
-      puts "#{color} is in check"
+    color = player_color == :wht ? "White" : "Black"
+    case check
+    when true
+      puts "      ~~~~ #{color} is in check ~~~~"
+    when "mated"
+      puts "   ~~~~ #{color} has been checkmated ~~~~"
+    when "tie"
+      puts "      ~~~~ Stalemate ~~~~"
     else
-      puts "      It is #{player_color}'s turn"
+      puts "      ~~~~ It is #{color}'s turn ~~~~"
     end
   end
 
@@ -67,9 +72,5 @@ class CLIInterface
 
   def invalid_promotion
     puts "Please enter either Q,R,B, or KN"
-  end
-
-  def checkmated(player)
-    puts "#{player} has been checkmated"
   end
 end
