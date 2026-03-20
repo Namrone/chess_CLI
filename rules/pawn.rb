@@ -56,22 +56,24 @@ class Pawn < Piece
   end
 
   def enpassant_moves(last_moved)
-    return [] if last_moved == nil
-    return [] unless last_moved.move_count == 1 || last_moved.unicode == " \u2659 " || last_moved.unicode == " \u265F "
-      
+    return [] if last_moved == nil || !last_moved.is_a?(Pawn)
+    return [] unless last_moved.move_count == 1 && last_moved.location[1] == @location[1] && (last_moved.location[0] - @location[0]).abs == 1
+    
     case @color
     when :wht
-      return unless last_moved.location[1] == 4
+      return [] unless @location[1] == 4
       rank = 5
     when :blk
-      return unless last_moved.location[1] == 3
+      return [] unless @location[1] == 3
       rank = 2
     end
 
     prev_piece_file = last_moved.location[0]
-    if prev_piece_file == (@location[0] - 1) || prev_piece_file == (@location[0] + 1)
-      return [prev_piece_file, rank]
+    if (prev_piece_file - @location[0]).abs == 1
+      return [[prev_piece_file, rank]]
     end
+
+    return []
   end
 
   def attack_square?(board,target)

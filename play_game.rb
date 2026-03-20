@@ -3,8 +3,8 @@ require_relative "chess_game"
 game = Chess.new
 
 loop do
+  game.check_checks
   game.get_pieces_movelist
-  
   break if game.checkmate? || game.stalemate?
   
   game.display_board

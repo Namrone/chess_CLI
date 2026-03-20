@@ -149,7 +149,6 @@ class Chess
       king_square = move if piece.is_a?(King)
       
       check = in_check?(@board, king_square)
-      @player_checked = true if check
       
       @board[move[0]][move[1]] = removed_piece
       @pieces << removed_piece if removed_piece.is_a?(Piece)
@@ -171,15 +170,67 @@ class Chess
       @pieces.delete(@board[file][rank])
     end
 
-    #Pawn promotion
-    if piece.is_a?(Pawn) && (rank == 0 || rank == 7)
-      piece = pawn_promotion(piece,[file,rank])
-    else
-      piece.location = move_to
-    end
+    special_moves(piece, move_to)
     
     @board[file][rank] = piece
+    @last_moved = piece
     piece.move_count += 1
+  end
+  
+  #Method for Pawn promotions/enpassant/castles/updating piece's location
+  def special_moves(piece, cords)
+    file = cords[0]
+    rank = cords[1]
+
+    case piece
+    when Pawn
+      if rank == 0 || rank == 7
+        piece = pawn_promotion(piece,[file,rank])
+        return piece
+      elsif @last_moved.is_a?(Pawn) && @last_moved.location[0] == file && @last_moved.location[1] == piece.location[1]
+        move_enpassant
+      end
+    when King
+      squares_moved = (file - piece.location[0]).abs
+      if squares_moved > 1
+        move_castle(file)
+      end
+    end
+    
+    piece.location = cords
+  end
+
+  def move_enpassant
+    @pieces.delete(@last_moved)
+    @board[@last_moved.location[0]][@last_moved.location[1]] = " \u3000" 
+  end
+
+  def move_castle(file)
+    rank = @current_player == :wht ? 0 : 7
+    if file == 2
+      rook = board[0][rank]
+      old_file = 0
+      rook_file = 3
+    elsif file == 6
+      rook = board[7][rank]
+      old_file = 7
+      rook_file = 5
+    end
+
+    rook.location = [rook_file,rank]
+    @board[old_file][rank] = " \u3000" 
+    @board[rook_file][rank] = rook
+  end
+
+  def check_checks
+    king_square = @current_player == :wht ? @white_king.location : @black_king.location
+
+    @pieces.each do |piece|
+      next if piece.color == @current_player
+      check = piece.attack_square?(@board, king_square)
+
+      @player_checked = check if check
+    end
   end
 
   def fifty_moves_reset(piece, move_to)
@@ -256,9 +307,9 @@ class Chess
     @player_checked = false
   end
 
-  def pawn_promotion(piece, cords)
+  def pawn_promotion(pawn, cords)
     @cli.pawn_promotion_request
-    @pieces.delete(piece)
+    @pieces.delete(pawn)
     replacement = nil
 
     loop do
@@ -266,22 +317,23 @@ class Chess
 
       case promo
       when "Q", "QUEEN"
-        replacement = Queen.new((piece.color),cords)
+        replacement = Queen.new((pawn.color),cords)
       when "R", "ROOK"
-        replacement = Rook.new((piece.color),cords)
+        replacement = Rook.new((pawn.color),cords)
       when "B", "BISHOP"
-        replacement = Bishop.new((piece.color),cords)
+        replacement = Bishop.new((pawn.color),cords)
       when "KN", "KNIGHT"
-        replacement = Knight.new((piece.color),cords)
+        replacement = Knight.new((pawn.color),cords)
       else
         @cli.invalid_promotion
         next
       end
 
-      replacement.move_count = piece.move_count
+      replacement.move_count = pawn.move_count
       break
     end
 
+    @board[cords[0]][cords[1]] = " \u3000"
     @pieces << replacement
     return replacement
   end
