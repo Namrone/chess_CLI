@@ -170,7 +170,7 @@ class Chess
       @pieces.delete(@board[file][rank])
     end
 
-    special_moves(piece, move_to)
+    piece = special_moves(piece, move_to)
     
     @board[file][rank] = piece
     @last_moved = piece
@@ -198,6 +198,7 @@ class Chess
     end
     
     piece.location = cords
+    piece
   end
 
   def move_enpassant
@@ -333,7 +334,7 @@ class Chess
       break
     end
 
-    @board[cords[0]][cords[1]] = " \u3000"
+    # @board[cords[0]][cords[1]] = " \u3000"
     @pieces << replacement
     return replacement
   end
