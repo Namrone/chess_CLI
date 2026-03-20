@@ -29,6 +29,8 @@ class CLIInterface
   end
 
   def print_player_checked(check, player_color)
+    puts "\n~~~~ Type (S)ave anytime to save game ~~~~\n\n"
+
     color = player_color == :wht ? "White" : "Black"
     case check
     when true
@@ -40,6 +42,8 @@ class CLIInterface
     else
       puts "      ~~~~ It is #{color}'s turn ~~~~"
     end
+
+
   end
 
   def origin_request

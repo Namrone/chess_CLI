@@ -111,9 +111,25 @@ class Chess
   end
 
   def player_input
-    move = gets.chomp
-    
-    move
+    loop do
+      move = gets.chomp
+      
+      if move.upcase == "SAVE" || move.upcase == "S"
+        save_game
+        puts "Game saved. You may exit or continue playing"
+        next
+      end
+
+      return move
+    end      
+  end
+
+  def save_game(file = "save.dat")
+    File.open(file,"wb"){|f| Marshal.dump(self,f)}
+  end
+
+  def self.load_game(file = "save.dat")
+    File.open(file,"rb"){|f| Marshal.load(f)}
   end
 
   #tests if player entry is within the range of the board
@@ -334,15 +350,7 @@ class Chess
       break
     end
 
-    # @board[cords[0]][cords[1]] = " \u3000"
     @pieces << replacement
     return replacement
   end
-
-  def load_position(position_pieces)
-    @pieces = position_pieces
-    @board = Array.new(8) { Array.new(8, " \u3000") }
-    overlay_pieces
-    get_pieces_movelist
-  end  
 end
