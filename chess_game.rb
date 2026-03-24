@@ -353,4 +353,17 @@ class Chess
     @pieces << replacement
     return replacement
   end
+
+  def computer_pick_piece
+    loop do
+      piece = @pieces[rand(@pieces.length - 1)]
+      return piece if piece.color == @current_player && !piece.move_list.empty?
+    end
+  end
+
+  def computer_move(piece)
+    move = piece.move_list[rand(piece.move_list.length - 1)]
+
+    move
+  end
 end
